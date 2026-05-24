@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Générateur de Carte d'Identité Scolaire</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #2ecc71;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 30px;
+        }
+
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: center;
+            width: 100%;
+            max-width: 1100px;
+        }
+
+        /* Style du Formulaire */
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 320px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn-generate {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-generate:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-download {
+            background-color: var(--success-color);
+        }
+
+        .btn-download:hover {
+            background-color: #27ae60;
+        }
+
+        /* Style de la Carte d'Identité */
+        .preview-section {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        /* Note IMPORTANTE pour html2canvas : pas de bords arrondis cachés sur le parent direct pour éviter les bugs */
+        .id-card {
+            width: 450px;
+            height: 270px;
+            background: linear-gradient(135deg, #ffffff 60%, #eef2f3 100%);
+            border: 2px solid var(--primary-color);
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        /* Bandeau supérieur de l'Institut */
+        .card-header {
+            text-align: center;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 5px;
+            margin-bottom: 12px;
+        }
+
+        .card-header h2 {
+            margin: 0;
+            font-size: 18px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .card-header p {
+            margin: 2px 0 0 0;
+            font-size: 12px;
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+
+        /* Corps de la carte */
+        .card-body {
+            display: flex;
+            gap: 15px;
+            height: 140px;
+        }
+
+        /* Photo de l'élève */
+        .photo-container {
+            width: 105px;
+            height: 125px;
+            border: 2px dashed #bdc3c7;
+            background-color: #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .photo-placeholder {
+            font-size: 12px;
+            color: #7f8c8d;
+            text-align: center;
+            padding: 5px;
+        }
+
+        /* Informations textuelles */
+        .details-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .detail-item {
+            font-size: 14px;
+            color: #333;
+        }
+
+        .detail-item strong {
+            color: var(--primary-color);
+            display: inline-block;
+            width: 85px;
+        }
+
+        /* Zone QR Code et Numéro en bas */
+        .card-footer {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .id-number {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            font-weight: bold;
+            color: #e74c3c;
+            background: #f9f9f9;
+            padding: 2px 6px;
+            border-radius: 3px;
+            border: 1px solid #eee;
+        }
+
+        #qrcode {
+            padding: 4px;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #qrcode img {
+            width: 50px !important;
+            height: 50px !important;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Générateur de Carte d'Identité</h1>
+
+    <div class="container">
+        <div class="form-section">
+            <div class="form-group">
+                <label for="inputInstitut">Nom de l'Institut :</label>
+                <input type="text" id="inputInstitut" placeholder="Ex: Institut IDAP">
+            </div>
+            <div class="form-group">
+                <label for="inputNom">Nom :</label>
+                <input type="text" id="inputNom" placeholder="Ex: KABANGE">
+            </div>
+            <div class="form-group">
+                <label for="inputPostnom">Postnom :</label>
+                <input type="text" id="inputPostnom" placeholder="Ex: MUNGA">
+            </div>
+            <div class="form-group">
+                <label for="inputPrenom">Prénom :</label>
+                <input type="text" id="inputPrenom" placeholder="Ex: Cédric">
+            </div>
+            <div class="form-group">
+                <label for="inputAge">Âge :</label>
+                <input type="number" id="inputAge" placeholder="Ex: 17">
+            </div>
+            <div class="form-group">
+                <label for="inputNumero">Numéro d'Identification :</label>
+                <input type="text" id="inputNumero" placeholder="Ex: ID-2026-004">
+            </div>
+            <div class="form-group">
+                <label for="inputPhoto">Photo de profil :</label>
+                <input type="file" id="inputPhoto" accept="image/*">
+            </div>
+            
+            <div class="button-group">
+                <button class="btn-generate" onclick="genererCarte()">Générer la Carte</button>
+                <button class="btn-download" onclick="telechargerCarte()">Télécharger la Carte (PNG)</button>
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <div class="id-card" id="card">
+                <div class="card-header">
+                    <h2 id="cardInstitut">INSTITUT X</h2>
+                    <p>CARTE D'IDENTITE SCOLAIRE</p>
+                </div>
+                
+                <div class="card-body">
+                    <div class="photo-container">
+                        <span class="photo-placeholder" id="placeholderText">Pas de photo</span>
+                        <img id="cardPhoto" src="" alt="Photo d'identité">
+                    </div>
+                    
+                    <div class="details-container">
+                        <div class="detail-item"><strong>Nom:</strong> <span id="cardNom">-</span></div>
+                        <div class="detail-item"><strong>Postnom:</strong> <span id="cardPostnom">-</span></div>
+                        <div class="detail-item"><strong>Prénom:</strong> <span id="cardPrenom">-</span></div>
+                        <div class="detail-item"><strong>Âge:</strong> <span id="cardAge">-</span> ans</div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <div class="id-number" id="cardNumero">N° : ---------</div>
+                    <div id="qrcode"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Instance globale pour le QR Code
+        let qrcodeInstance = null;
+
+        // Gestion de la prévisualisation de l'image dès qu'elle est sélectionnée
+        document.getElementById('inputPhoto').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = document.getElementById('cardPhoto');
+                    const placeholder = document.getElementById('placeholderText');
+                    img.src = event.target.result;
+                    img.style.display = 'block';
+                    placeholder.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Fonction pour mettre à jour les données sur la carte numérique
+        function genererCarte() {
+            const institut = document.getElementById('inputInstitut').value || "INSTITUT NON SPECIFIE";
+            const nom = document.getElementById('inputNom').value || "-";
+            const postnom = document.getElementById('inputPostnom').value || "-";
+            const prenom = document.getElementById('inputPrenom').value || "-";
+            const age = document.getElementById('inputAge').value || "-";
+            const numero = document.getElementById('inputNumero').value || "---------";
+
+            document.getElementById('cardInstitut').innerText = institut;
+            document.getElementById('cardNom').innerText = nom.toUpperCase();
+            document.getElementById('cardPostnom').innerText = postnom.toUpperCase();
+            document.getElementById('cardPrenom').innerText = prenom;
+            document.getElementById('cardAge').innerText = age;
+            document.getElementById('cardNumero').innerText = "N° : " + numero;
+
+            // Contenu du QR code
+            const donneesQr = `Inst: ${institut}\nNom: ${nom}\nPostnom: ${postnom}\nPrénom: ${prenom}\nÂge: ${age} ans\nID: ${numero}`;
+
+            const qrContainer = document.getElementById('qrcode');
+            qrContainer.innerHTML = ""; 
+
+            qrcodeInstance = new QRCode(qrContainer, {
+                text: donneesQr,
+                width: 50,
+                height: 50,
+                colorDark : "#000000",
+                colorLight : "#ffffff",
+                correctLevel : QRCode.CorrectLevel.H
+            });
+        }
+
+        // NOUVELLE FONCTION : Génère l'image et déclenche le téléchargement
+        function telechargerCarte() {
+            // On s'assure que les données actuelles du formulaire sont bien injectées avant la capture
+            genererCarte();
+
+            const carteElement = document.getElementById('card');
+            const nomEleve = document.getElementById('inputNom').value || "carte";
+            const prenomEleve = document.getElementById('inputPrenom').value || "identite";
+
+            // Options de html2canvas pour avoir une image nette
+            const options = {
+                scale: 2, // Augmente la qualité/résolution de l'image finale
+                useCORS: true // Permet de gérer les images si elles viennent d'un autre domaine
+            };
+
+            html2canvas(carteElement, options).then(canvas => {
+                // Conversion du canvas en lien de téléchargement d'image PNG
+                const imageSaisie = canvas.toDataURL("image/png");
+                const lienTelechargement = document.createElement('a');
+                
+                // Nom du fichier téléchargé (Ex: CARTE_KABANGE_Cedric.png)
+                lienTelechargement.download = `CARTE_${nomEleve.toUpperCase()}_${prenomEleve}.png`;
+                lienTelechargement.href = imageSaisie;
+                
+                // Déclenchement du clic automatique pour lancer le téléchargement
+                lienTelechargement.click();
+            }).catch(erreur => {
+                console.error("Erreur lors de la génération de l'image :", erreur);
+                alert("Une erreur est survenue lors du téléchargement.");
+            });
+        }
+
+        // Génération initiale par défaut
+        genererCarte();
+    </script>
+</body>
+</html>
