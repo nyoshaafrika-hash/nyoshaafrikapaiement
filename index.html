@@ -12,6 +12,8 @@
             --primary-color: #2c3e50;
             --secondary-color: #3498db;
             --success-color: #2ecc71;
+            --financial-color: #27ae60;
+            --danger-color: #c0392b;
         }
 
         body {
@@ -48,8 +50,14 @@
             min-width: 320px;
         }
 
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
         .form-group {
             margin-bottom: 15px;
+            flex: 1;
         }
 
         .form-group label {
@@ -68,6 +76,28 @@
             font-size: 14px;
         }
 
+        /* Groupe spécifique pour le numéro avec bouton intégré */
+        .input-with-btn {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            padding: 0 15px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+
+        .btn-action:hover {
+            background-color: #34495e;
+        }
+
         .button-group {
             display: flex;
             flex-direction: column;
@@ -75,7 +105,7 @@
             margin-top: 20px;
         }
 
-        button {
+        button.main-btn {
             width: 100%;
             padding: 12px;
             color: white;
@@ -111,7 +141,6 @@
             align-items: flex-start;
         }
 
-        /* Note IMPORTANTE pour html2canvas : pas de bords arrondis cachés sur le parent direct pour éviter les bugs */
         .id-card {
             width: 450px;
             height: 270px;
@@ -126,7 +155,6 @@
             box-sizing: border-box;
         }
 
-        /* Bandeau supérieur de l'Institut */
         .card-header {
             text-align: center;
             border-bottom: 2px solid var(--secondary-color);
@@ -149,14 +177,12 @@
             font-weight: bold;
         }
 
-        /* Corps de la carte */
         .card-body {
             display: flex;
             gap: 15px;
             height: 140px;
         }
 
-        /* Photo de l'élève */
         .photo-container {
             width: 105px;
             height: 125px;
@@ -183,7 +209,6 @@
             padding: 5px;
         }
 
-        /* Informations textuelles */
         .details-container {
             flex: 1;
             display: flex;
@@ -199,10 +224,19 @@
         .detail-item strong {
             color: var(--primary-color);
             display: inline-block;
-            width: 85px;
+            width: 95px;
         }
 
-        /* Zone QR Code et Numéro en bas */
+        .paye {
+            color: var(--financial-color);
+            font-weight: bold;
+        }
+
+        .restant {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+
         .card-footer {
             margin-top: auto;
             display: flex;
@@ -249,34 +283,54 @@
                 <label for="inputInstitut">Nom de l'Institut :</label>
                 <input type="text" id="inputInstitut" placeholder="Ex: Institut IDAP">
             </div>
-            <div class="form-group">
-                <label for="inputNom">Nom :</label>
-                <input type="text" id="inputNom" placeholder="Ex: KABANGE">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inputNom">Nom :</label>
+                    <input type="text" id="inputNom" placeholder="Ex: KABANGE">
+                </div>
+                <div class="form-group">
+                    <label for="inputPostnom">Postnom :</label>
+                    <input type="text" id="inputPostnom" placeholder="Ex: MUNGA">
+                </div>
             </div>
-            <div class="form-group">
-                <label for="inputPostnom">Postnom :</label>
-                <input type="text" id="inputPostnom" placeholder="Ex: MUNGA">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inputPrenom">Prénom :</label>
+                    <input type="text" id="inputPrenom" placeholder="Ex: Cédric">
+                </div>
+                <div class="form-group">
+                    <label for="inputAge">Âge :</label>
+                    <input type="number" id="inputAge" placeholder="Ex: 17">
+                </div>
             </div>
-            <div class="form-group">
-                <label for="inputPrenom">Prénom :</label>
-                <input type="text" id="inputPrenom" placeholder="Ex: Cédric">
-            </div>
-            <div class="form-group">
-                <label for="inputAge">Âge :</label>
-                <input type="number" id="inputAge" placeholder="Ex: 17">
-            </div>
+            
             <div class="form-group">
                 <label for="inputNumero">Numéro d'Identification :</label>
-                <input type="text" id="inputNumero" placeholder="Ex: ID-2026-004">
+                <div class="input-with-btn">
+                    <input type="text" id="inputNumero" placeholder="Ex: KA-MU-2026-4839">
+                    <button type="button" class="btn-action" onclick="creerIdentifiantAleatoire()">🔄 Générer ID</button>
+                </div>
             </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="inputMontantPaye">Montant Payé ($) :</label>
+                    <input type="number" id="inputMontantPaye" placeholder="Ex: 150">
+                </div>
+                <div class="form-group">
+                    <label for="inputMontantRestant">Montant Restant ($) :</label>
+                    <input type="number" id="inputMontantRestant" placeholder="Ex: 50">
+                </div>
+            </div>
+
             <div class="form-group">
                 <label for="inputPhoto">Photo de profil :</label>
                 <input type="file" id="inputPhoto" accept="image/*">
             </div>
             
             <div class="button-group">
-                <button class="btn-generate" onclick="genererCarte()">Générer la Carte</button>
-                <button class="btn-download" onclick="telechargerCarte()">Télécharger la Carte (PNG)</button>
+                <button class="main-btn btn-generate" onclick="genererCarte()">Générer la Carte</button>
+                <button class="main-btn btn-download" onclick="telechargerCarte()">Télécharger la Carte (PNG)</button>
             </div>
         </div>
 
@@ -298,6 +352,8 @@
                         <div class="detail-item"><strong>Postnom:</strong> <span id="cardPostnom">-</span></div>
                         <div class="detail-item"><strong>Prénom:</strong> <span id="cardPrenom">-</span></div>
                         <div class="detail-item"><strong>Âge:</strong> <span id="cardAge">-</span> ans</div>
+                        <div class="detail-item"><strong>Mnt Payé:</strong> <span id="cardMontantPaye" class="paye">0</span> $</div>
+                        <div class="detail-item"><strong>Mnt Restant:</strong> <span id="cardMontantRestant" class="restant">0</span> $</div>
                     </div>
                 </div>
 
@@ -310,10 +366,9 @@
     </div>
 
     <script>
-        // Instance globale pour le QR Code
         let qrcodeInstance = null;
 
-        // Gestion de la prévisualisation de l'image dès qu'elle est sélectionnée
+        // Gestion de la photo
         document.getElementById('inputPhoto').addEventListener('change', function(e) {
             const file = e.target.files[0];
             if (file) {
@@ -329,7 +384,37 @@
             }
         });
 
-        // Fonction pour mettre à jour les données sur la carte numérique
+        // NOUVELLE FONCTION : Génère un ID basé sur le Nom, Postnom, l'Année et un chiffre Aléatoire
+        function creerIdentifiantAleatoire() {
+            const nom = document.getElementById('inputNom').value.trim();
+            const postnom = document.getElementById('inputPostnom').value.trim();
+
+            if (nom === "" || postnom === "") {
+                alert("Veuillez d'abord remplir le NOM et le POSTNOM pour générer un ID.");
+                return;
+            }
+
+            // Extraction des 2 premières lettres en majuscules
+            const codeNom = nom.substring(0, 2).toUpperCase();
+            const codePostnom = postnom.substring(0, 2).toUpperCase();
+            
+            // Année en cours
+            const anneeActuelle = new Date().getFullYear();
+            
+            // Génération d'un nombre aléatoire entre 1000 et 9999
+            const chiffreAleatoire = Math.floor(1000 + Math.random() * 9000);
+
+            // Construction de l'identifiant unique
+            const idGenere = `${codeNom}-${codePostnom}-${anneeActuelle}-${chiffreAleatoire}`;
+
+            // Injection automatique dans le champ du formulaire
+            document.getElementById('inputNumero').value = idGenere;
+
+            // Rafraîchir directement la carte
+            genererCarte();
+        }
+
+        // Fonction pour rafraîchir la carte
         function genererCarte() {
             const institut = document.getElementById('inputInstitut').value || "INSTITUT NON SPECIFIE";
             const nom = document.getElementById('inputNom').value || "-";
@@ -337,6 +422,8 @@
             const prenom = document.getElementById('inputPrenom').value || "-";
             const age = document.getElementById('inputAge').value || "-";
             const numero = document.getElementById('inputNumero').value || "---------";
+            const mntPaye = document.getElementById('inputMontantPaye').value || "0";
+            const mntRestant = document.getElementById('inputMontantRestant').value || "0";
 
             document.getElementById('cardInstitut').innerText = institut;
             document.getElementById('cardNom').innerText = nom.toUpperCase();
@@ -344,9 +431,10 @@
             document.getElementById('cardPrenom').innerText = prenom;
             document.getElementById('cardAge').innerText = age;
             document.getElementById('cardNumero').innerText = "N° : " + numero;
+            document.getElementById('cardMontantPaye').innerText = mntPaye;
+            document.getElementById('cardMontantRestant').innerText = mntRestant;
 
-            // Contenu du QR code
-            const donneesQr = `Inst: ${institut}\nNom: ${nom}\nPostnom: ${postnom}\nPrénom: ${prenom}\nÂge: ${age} ans\nID: ${numero}`;
+            const donneesQr = `Inst: ${institut}\nNom: ${nom}\nPostnom: ${postnom}\nPrénom: ${prenom}\nÂge: ${age} ans\nID: ${numero}\nPayé: ${mntPaye} $\nRestant: ${mntRestant} $`;
 
             const qrContainer = document.getElementById('qrcode');
             qrContainer.innerHTML = ""; 
@@ -361,39 +449,27 @@
             });
         }
 
-        // NOUVELLE FONCTION : Génère l'image et déclenche le téléchargement
+        // Fonction de téléchargement
         function telechargerCarte() {
-            // On s'assure que les données actuelles du formulaire sont bien injectées avant la capture
             genererCarte();
-
             const carteElement = document.getElementById('card');
             const nomEleve = document.getElementById('inputNom').value || "carte";
             const prenomEleve = document.getElementById('inputPrenom').value || "identite";
 
-            // Options de html2canvas pour avoir une image nette
-            const options = {
-                scale: 2, // Augmente la qualité/résolution de l'image finale
-                useCORS: true // Permet de gérer les images si elles viennent d'un autre domaine
-            };
+            const options = { scale: 2, useCORS: true };
 
             html2canvas(carteElement, options).then(canvas => {
-                // Conversion du canvas en lien de téléchargement d'image PNG
                 const imageSaisie = canvas.toDataURL("image/png");
                 const lienTelechargement = document.createElement('a');
-                
-                // Nom du fichier téléchargé (Ex: CARTE_KABANGE_Cedric.png)
                 lienTelechargement.download = `CARTE_${nomEleve.toUpperCase()}_${prenomEleve}.png`;
                 lienTelechargement.href = imageSaisie;
-                
-                // Déclenchement du clic automatique pour lancer le téléchargement
                 lienTelechargement.click();
             }).catch(erreur => {
-                console.error("Erreur lors de la génération de l'image :", erreur);
+                console.error("Erreur :", erreur);
                 alert("Une erreur est survenue lors du téléchargement.");
             });
         }
 
-        // Génération initiale par défaut
         genererCarte();
     </script>
 </body>
